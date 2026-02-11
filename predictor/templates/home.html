@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Water Usage Prediction</title>
+</head>
+<body>
+    <h1>Water Usage Prediction</h1>
+    <form method="post">
+        {% csrf_token %}
+        <label>pH: <input type="text" name="ph"></label><br>
+        <label>Turbidity: <input type="text" name="turbidity"></label><br>
+        <label>Chlorine: <input type="text" name="chlorine"></label><br>
+        <label>Lead: <input type="text" name="lead"></label><br>
+        <label>Nitrate: <input type="text" name="nitrate"></label><br>
+        <label>Hardness: <input type="text" name="hardness"></label><br><br>
+        <button type="submit">Predict</button>
+    </form>
+
+    {% if result %}
+        <h2>Prediction Result: {{ result }}</h2>
+    {% endif %}
+</body>
+</html>

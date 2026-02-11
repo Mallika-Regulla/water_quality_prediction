@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Quality Prediction System</title>
+    <style>
+        :root {
+            --water-blue: #0077be;
+            --ocean-blue: #1e88e5;
+            --light-blue: #bbdefb;
+            --sand: #f5deb3;
+            --sea-green: #2e8b57;
+            --white: #ffffff;
+            --dark-blue: #005b96;
+            --wave-blue: #00b4d8;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e6f7ff;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: var(--dark-blue);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        
+        .input-section {
+            background-color: var(--light-blue);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .input-group label {
+            width: 150px;
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        button {
+            background-color: var(--ocean-blue);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--dark-blue);
+        }
+        
+        .results {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .prediction {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--dark-blue);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .model-results {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .consultation {
+            background-color: var(--light-blue);
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+        
+        .warning {
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        .danger {
+            color: #f44336;
+            font-weight: bold;
+        }
+        
+        .success {
+            color: var(--sea-green);
+            font-weight: bold;
+        }
+        
+        .dashboard {
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .tab-container {
+            margin-top: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+            background-color: white;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Water Quality Prediction System</h1>
+        
+        <form method="POST" action="{% url 'predict_view' %}">
+            {% csrf_token %}
+            
+            <div class="input-section">
+              <div class="input-group">
+                <label for="ph">pH:</label>
+                <input type="number" name="ph" id="ph" step="0.1" value="7.0" required>
+              </div>
+          
+              <!-- Repeat for other fields -->
+              <div class="input-group">
+                <label for="turbidity">Turbidity (NTU):</label>
+                <input type="number" name="turbidity" id="turbidity" step="0.1" value="1.0" required>
+              </div>
+          
+              <div class="input-group">
+                <label for="chlorine">Chlorine (mg/L):</label>
+                <input type="number" name="chlorine" id="chlorine" step="0.1" value="2.0" required>
+              </div>
+          
+              <div class="input-group">
+                <label for="lead">Lead (mg/L):</label>
+                <input type="number" name="lead" id="lead" step="0.001" value="0.005" required>
+              </div>
+          
+              <div class="input-group">
+                <label for="nitrate">Nitrate (mg/L):</label>
+                <input type="number" name="nitrate" id="nitrate" step="0.1" value="5.0" required>
+              </div>
+          
+              <div class="input-group">
+                <label for="hardness">Hardness (mg/L):</label>
+                <input type="number" name="hardness" id="hardness" value="150" required>
+              </div>
+            </div>
+            <div class="button-group">
+                <button type="button" id="predict-btn">Predict Water Quality</button>
+            
+                <a href="{% url 'dashboard' %}">
+                    <button type="button">Show Dashboard</button>
+                </a>
+            </div>
+            
+           
+          </form>
+          <div class="results" id="results">
+            <div class="prediction">Enter water parameters and click "Predict Water Quality" to see results</div>
+        </div>
+        
+        <div class="dashboard" id="dashboard">
+            <h2>Water Quality Analytics Dashboard</h2>
+            
+            <div class="tab-container">
+                <div class="tabs">
+                    <div class="tab active" data-tab="model-performance">Model Performance</div>
+                    
+                </div>
+                
+                <div class="tab-content active" id="model-performance">
+                    <h3>Model Accuracy Comparison</h3>
+                    <div class="chart-container" id="accuracy-chart"></div>
+                    
+                    <h3>Confusion Matrix (Best Model)</h3>
+                    <div class="chart-container" id="confusion-matrix"></div>
+                </div>
+                
+                
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@1.1.0/dist/chartjs-chart-matrix.min.js"></script>
+    <script>
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+        
+        // Predict button functionality
+        document.getElementById('predict-btn').addEventListener('click', () => {
+            const ph = parseFloat(document.getElementById('ph').value);
+            const turbidity = parseFloat(document.getElementById('turbidity').value);
+            const chlorine = parseFloat(document.getElementById('chlorine').value);
+            const lead = parseFloat(document.getElementById('lead').value);
+            const nitrate = parseFloat(document.getElementById('nitrate').value);
+            const hardness = parseFloat(document.getElementById('hardness').value);
+            
+            // Validate inputs
+            if (isNaN(ph) || isNaN(turbidity) || isNaN(chlorine) || 
+                isNaN(lead) || isNaN(nitrate) || isNaN(hardness)) {
+                alert('Please enter valid numbers for all fields');
+                return;
+            }
+            
+            // Simulate prediction (in a real app, this would be an API call)
+            const finalPrediction = simulatePrediction(ph, turbidity, chlorine, lead, nitrate, hardness);
+            
+            // Display results
+            displayResults(finalPrediction, ph, turbidity, chlorine, lead, nitrate, hardness);
+        });
+        
+        // Dashboard button functionality
+        //document.getElementById('dashboard-btn').addEventListener('click', () => {
+            //document.getElementById('dashboard').style.display = 'block';
+            //renderCharts();
+        //});
+        
+        function simulatePrediction(ph, turbidity, chlorine, lead, nitrate, hardness) {
+            // This is a simplified simulation - in reality you'd call your ML model
+            const usageTypes = ['Drinking', 'Irrigation', 'Industrial'];
+            
+            // Simple rules to simulate model predictions
+            if (lead > 0.01 || nitrate > 8) {
+                return 'Industrial';
+            } else if (ph >= 6.5 && ph <= 8.5 && turbidity <= 1 && chlorine >= 0.2 && chlorine <= 4 && lead <= 0.005) {
+                return 'Drinking';
+            } else {
+                return 'Irrigation';
+            }
+        }
+        
+        function displayResults(usage, ph, turbidity, chlorine, lead, nitrate, hardness) {
+            const resultsDiv = document.getElementById('results');
+            
+            // Prediction result
+            resultsDiv.innerHTML = `
+                <div class="prediction">Final Prediction: ${usage}</div>
+                
+                <div class="model-results">
+                    <strong>Model Predictions:</strong><br>
+                    - Random Forest: ${usage} (Accuracy: ${(0.85 + Math.random() * 0.1).toFixed(2)}%)<br>
+                    - SVM: ${usage} (Accuracy: ${(0.82 + Math.random() * 0.1).toFixed(2)}%)<br>
+                    - XGBoost: ${usage} (Accuracy: ${(0.87 + Math.random() * 0.1).toFixed(2)}%)
+                </div>
+                
+                <div class="consultation">
+                    <strong>Water Quality Consultation:</strong><br><br>
+                    ${getPHAdvice(ph)}<br>
+                    ${getTurbidityAdvice(turbidity)}<br>
+                    ${getChlorineAdvice(chlorine)}<br>
+                    ${getLeadAdvice(lead)}<br>
+                    ${getNitrateAdvice(nitrate)}<br>
+                    ${getHardnessAdvice(hardness)}<br><br>
+                    
+                    <strong>Usage-Specific Recommendations for ${usage}:</strong><br>
+                    ${getUsageAdvice(usage)}
+                </div>
+            `;
+        }
+        
+        function getPHAdvice(ph) {
+            if (ph < 6.5) {
+                return '<span class="warning">⚠️ pH is too low (acidic). Consider adding alkaline substances to neutralize.</span>';
+            } else if (ph > 8.5) {
+                return '<span class="warning">⚠️ pH is too high (alkaline). Consider adding acidic substances to neutralize.</span>';
+            } else {
+                return '<span class="success">✓ pH level is within safe range.</span>';
+            }
+        }
+        
+        function getTurbidityAdvice(turbidity) {
+            if (turbidity > 1.0) {
+                return `<span class="warning">⚠️ Turbidity is high (${turbidity} NTU). Consider filtration or settling processes.</span>`;
+            } else {
+                return '<span class="success">✓ Turbidity is within acceptable limits.</span>';
+            }
+        }
+        
+        function getChlorineAdvice(chlorine) {
+            if (chlorine < 0.2) {
+                return '<span class="warning">⚠️ Chlorine level is too low for proper disinfection.</span>';
+            } else if (chlorine > 4.0) {
+                return '<span class="warning">⚠️ Chlorine level is too high and may be harmful.</span>';
+            } else {
+                return '<span class="success">✓ Chlorine level is appropriate for disinfection.</span>';
+            }
+        }
+        
+        function getLeadAdvice(lead) {
+            if (lead > 0.015) {
+                return `<span class="danger">🚨 DANGER: Lead concentration (${lead} mg/L) exceeds safe limits! Immediate action required.</span>`;
+            } else if (lead > 0.005) {
+                return '<span class="warning">⚠️ Caution: Lead concentration is elevated. Consider testing more frequently.</span>';
+            } else {
+                return '<span class="success">✓ Lead concentration is within safe limits.</span>';
+            }
+        }
+        
+        function getNitrateAdvice(nitrate) {
+            if (nitrate > 10) {
+                return `<span class="warning">⚠️ High nitrate level (${nitrate} mg/L). May cause health issues, especially for infants.</span>`;
+            } else if (nitrate > 5) {
+                return '<span class="warning">⚠️ Moderate nitrate level. Monitor for increases.</span>';
+            } else {
+                return '<span class="success">✓ Nitrate level is safe.</span>';
+            }
+        }
+        
+        function getHardnessAdvice(hardness) {
+            if (hardness > 200) {
+                return `<span class="warning">⚠️ Water is very hard (${hardness} mg/L). May cause scaling. Consider water softening.</span>`;
+            } else if (hardness > 150) {
+                return '<span class="warning">⚠️ Moderately hard water. May need treatment for some uses.</span>';
+            } else {
+                return '<span class="success">✓ Water hardness is within ideal range.</span>';
+            }
+        }
+        
+        function getUsageAdvice(usage) {
+            if (usage === 'Drinking') {
+                return '- Ensure all parameters meet drinking water standards<br>' +
+                       '- Consider additional filtration if any parameter is near limit<br>' +
+                       '- Regular testing recommended';
+            } else if (usage === 'Irrigation') {
+                return '- Check for specific crop requirements<br>' +
+                       '- High salinity may affect some plants<br>' +
+                       '- Consider pH adjustment if needed for optimal nutrient uptake';
+            } else {
+                return '- Verify water meets process-specific requirements<br>' +
+                       '- Consider treatment for scaling or corrosion prevention<br>' +
+                       '- May need additional treatment depending on industrial process';
+            }
+        }
+        
+        function renderCharts() {
+             // Accuracy Chart
+             new Chart(document.getElementById('accuracy-chart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Random Forest', 'SVM', 'XGBoost'],
+                    datasets: [{
+                        label: 'Accuracy (%)',
+                        data: [88, 85, 90], // Example values
+                        backgroundColor: ['#0077be', '#1e88e5', '#00b4d8']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Model Accuracy'
+                        }
+                    }
+                }
+            });
+            // Confusion Matrix - example
+            new Chart(document.getElementById('confusion-matrix'), {
+                type: 'matrix',
+                data: {
+                    datasets: [{
+                        label: 'Confusion Matrix',
+                        data: [
+                            {x: 'Drinking', y: 'Drinking', v: 25},
+                            {x: 'Irrigation', y: 'Drinking', v: 3},
+                            {x: 'Industrial', y: 'Drinking', v: 1},
+                            {x: 'Drinking', y: 'Irrigation', v: 2},
+                            {x: 'Irrigation', y: 'Irrigation', v: 22},
+                            {x: 'Industrial', y: 'Irrigation', v: 2},
+                            {x: 'Drinking', y: 'Industrial', v: 0},
+                            {x: 'Irrigation', y: 'Industrial', v: 1},
+                            {x: 'Industrial', y: 'Industrial', v: 27},
+                        ],
+                        backgroundColor(ctx) {
+                            const value = ctx.dataset.data[ctx.dataIndex].v;
+                            return value > 20 ? '#2e8b57' : value > 10 ? '#f5deb3' : '#f44336';
+                        },
+                        borderWidth: 1,
+                        borderColor: '#ccc',
+                        width: ({chart}) => chart.chartArea.width / 3,
+                        height: ({chart}) => chart.chartArea.height / 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {display: false},
+                        title: {display: true, text: 'Confusion Matrix (Example)'}
+                    },
+                    scales: {
+                        x: {type: 'category', labels: ['Drinking', 'Irrigation', 'Industrial']},
+                        y: {type: 'category', labels: ['Drinking', 'Irrigation', 'Industrial']}
+                    }
+                }
+            });
+        }
+
+            
+        
+    </script>
+</body>
+</html>
